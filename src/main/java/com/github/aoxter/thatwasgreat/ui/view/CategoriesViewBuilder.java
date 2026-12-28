@@ -1,6 +1,5 @@
 package com.github.aoxter.thatwasgreat.ui.view;
 
-import com.github.aoxter.thatwasgreat.core.dto.CategoryDTO;
 import com.github.aoxter.thatwasgreat.ui.model.CategoriesModel;
 import com.github.aoxter.thatwasgreat.ui.widgets.CustomTilePaneBuilder;
 import javafx.scene.layout.Region;
@@ -19,7 +18,7 @@ public class CategoriesViewBuilder implements Builder<Region> {
 
     @Override
     public Region build() {
-        CustomTilePaneBuilder<CategoryDTO> customTilePane = new CustomTilePaneBuilder<>(model.getCategories(), openCategoryView, openNewCategoryView).bindSelectedElementProperty(model.selectedCategoryProperty());
+        CustomTilePaneBuilder customTilePane = new CustomTilePaneBuilder(model.getCategories(), openCategoryView, openNewCategoryView).bindSelectedElementProperty(model.selectedCategoryProperty());
         return customTilePane.build();
     }
 }

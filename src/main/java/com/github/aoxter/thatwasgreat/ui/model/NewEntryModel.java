@@ -11,7 +11,7 @@ public class NewEntryModel {
     private final StringProperty nameErrorMessage = new SimpleStringProperty();
     private final BooleanProperty showNameError = new SimpleBooleanProperty();
     private final StringProperty description = new SimpleStringProperty();
-    private final ObjectProperty<Integer> overallRate = new SimpleObjectProperty<>();
+    private final IntegerProperty overallRate = new SimpleIntegerProperty();
     private final Property<ObservableList<String>> namesAlreadyUsed = new SimpleObjectProperty<>(FXCollections.observableArrayList());
     private final BooleanProperty modelIsValid = new SimpleBooleanProperty(false);
 
@@ -67,7 +67,7 @@ public class NewEntryModel {
         return overallRate.get();
     }
 
-    public ObjectProperty<Integer> overallRateProperty() {
+    public IntegerProperty overallRateProperty() {
         return overallRate;
     }
 

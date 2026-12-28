@@ -14,8 +14,10 @@ public class CategoryTableModel {
     private final ObjectProperty<RatingForm> ratingForm = new SimpleObjectProperty<>();
     private final Property<ObservableList<EntryModel>> entries = new SimpleObjectProperty<>(FXCollections.observableArrayList());
     private final ObjectProperty<EntryModel> selectedEntry = new SimpleObjectProperty<>();
+    private final BooleanProperty selectedEntryInEditMode = new SimpleBooleanProperty(false);
     private final DoubleProperty tableWidthProportion = new SimpleDoubleProperty();
     private final DoubleProperty entryPaneWidthProportion = new SimpleDoubleProperty();
+
 
     public Long getId() {
         return id.get();
@@ -91,6 +93,18 @@ public class CategoryTableModel {
 
     public void setSelectedEntry(EntryModel entry) {
         selectedEntry.set(entry);
+    }
+
+    public boolean isSelectedEntryInEditMode() {
+        return selectedEntryInEditMode.get();
+    }
+
+    public BooleanProperty selectedEntryInEditModeProperty() {
+        return selectedEntryInEditMode;
+    }
+
+    public void setSelectedEntryInEditMode(boolean selectedEntryInEditMode) {
+        this.selectedEntryInEditMode.set(selectedEntryInEditMode);
     }
 
     public double getTableWidthProportion() {

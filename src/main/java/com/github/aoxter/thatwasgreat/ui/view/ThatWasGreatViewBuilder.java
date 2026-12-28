@@ -2,6 +2,7 @@ package com.github.aoxter.thatwasgreat.ui.view;
 
 import com.github.aoxter.thatwasgreat.ui.model.ThatWasGreatModel;
 import com.github.aoxter.thatwasgreat.ui.model.View;
+import com.github.aoxter.thatwasgreat.ui.model.ViewModel;
 import com.github.aoxter.thatwasgreat.ui.widgets.LayoutConstructor;
 import com.github.aoxter.thatwasgreat.ui.widgets.WidgetConstructor;
 import javafx.beans.property.StringProperty;
@@ -9,30 +10,32 @@ import javafx.scene.Node;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.util.Builder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.Callable;
+import java.util.stream.Collectors;
 
 public class ThatWasGreatViewBuilder implements Builder<Region> {
     private final BorderPane mainLayoutBorderPane = new BorderPane();
     private final ThatWasGreatModel model;
-    private final Runnable minimizeWindowRunnable;
-    private final Runnable maximizeWindowRunnable;
-    private final Runnable closeWindowRunnable;
     private final Runnable switchNavigationMenuVisibility;
-    private final Callable<Region> changeViewCallable;
+    private Runnable minimizeWindowRunnable;
+    private Runnable maximizeWindowRunnable;
+    private Runnable closeWindowRunnable;
     private final Logger logger = LoggerFactory.getLogger(ThatWasGreatViewBuilder.class);
 
-
-    public ThatWasGreatViewBuilder(final ThatWasGreatModel model, Runnable minimizeWindowRunnable, Runnable maximizeWindowRunnable, Runnable closeWindowRunnable, Runnable switchNavigationMenuVisibility, Callable<Region> changeViewCallable) {
+    public ThatWasGreatViewBuilder(final ThatWasGreatModel model, Runnable switchNavigationMenuVisibility) {
         this.model = model;
+        this.switchNavigationMenuVisibility = switchNavigationMenuVisibility;
+    }
+
+    public ThatWasGreatViewBuilder windowControlHandlers(Runnable minimizeWindowRunnable, Runnable maximizeWindowRunnable, Runnable closeWindowRunnable) {
         this.minimizeWindowRunnable = minimizeWindowRunnable;
         this.maximizeWindowRunnable = maximizeWindowRunnable;
         this.closeWindowRunnable = closeWindowRunnable;
-        this.switchNavigationMenuVisibility = switchNavigationMenuVisibility;
-        this.changeViewCallable = changeViewCallable;
+        return this;
     }
 
     @Override
@@ -41,8 +44,7 @@ public class ThatWasGreatViewBuilder implements Builder<Region> {
         mainLayoutBorderPane.setPrefHeight(model.getAppWindowHeight());
         mainLayoutBorderPane.setTop(createTopPanel());
         mainLayoutBorderPane.setLeft(createNavigationMenu());
-        updateCenter();
-        model.currentViewProperty().addListener((ob, oldValue, newValue) -> updateCenter());
+        mainLayoutBorderPane.setCenter(createCentre());
         return mainLayoutBorderPane;
     }
 
@@ -93,14 +95,10 @@ public class ThatWasGreatViewBuilder implements Builder<Region> {
         return WidgetConstructor.createMainMenuButton("Settings", onAction);
     }
 
-    private void updateCenter() {
-        try {
-            mainLayoutBorderPane.setCenter(changeViewCallable.call());
-        } catch (Exception e) {
-            logger.error("Unable to load new view: {}", e.getMessage());
-            model.setCurrentView(View.ERROR);
-            model.setErrorMessage("Something went wrong");
-            throw new RuntimeException(e);
-        }
+
+    private Region createCentre() {
+        StackPane stackPane = new StackPane();
+        stackPane.getChildren().addAll(model.getAllRegisteredViews().values().stream().map(ViewModel::getRegion).collect(Collectors.toList()));
+        return stackPane;
     }
 }

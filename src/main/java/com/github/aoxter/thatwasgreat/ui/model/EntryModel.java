@@ -3,7 +3,7 @@ package com.github.aoxter.thatwasgreat.ui.model;
 import javafx.beans.property.*;
 
 public class EntryModel {
-    private final LongProperty id = new SimpleLongProperty();
+    ObjectProperty<Long> id = new SimpleObjectProperty<>(null);
     private final StringProperty name = new SimpleStringProperty();
     private final StringProperty description = new SimpleStringProperty();
     private final IntegerProperty overallRate = new SimpleIntegerProperty();
@@ -12,7 +12,7 @@ public class EntryModel {
         return id.get();
     }
 
-    public LongProperty idProperty() {
+    public ObjectProperty<Long> idProperty() {
         return id;
     }
 

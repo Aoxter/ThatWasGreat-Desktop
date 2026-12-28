@@ -72,6 +72,10 @@ public class NewCategoryModel {
         return ratingForm;
     }
 
+    public void setRatingForm(RatingForm ratingForm) {
+        this.ratingForm.set(ratingForm);
+    }
+
     public ObservableList<String> getNamesAlreadyUsed() {
         return namesAlreadyUsed.getValue();
     }

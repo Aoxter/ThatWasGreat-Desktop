@@ -50,13 +50,25 @@ public class CategoryService {
     }
 
     @Transactional()
-    public void add(NewCategoryDTO newCategoryDTO) {
-        categoryRepository.save(CategoryMapper.toCategory(newCategoryDTO));
+    public void create(NewCategoryDTO newCategory) {
+        categoryRepository.save(CategoryMapper.toCategory(newCategory));
+    }
+
+    @Transactional()
+    public CategoryDTO createAndReturn(NewCategoryDTO newCategory) {
+        return CategoryMapper.toCategoryDTO(categoryRepository.save(CategoryMapper.toCategory(newCategory)));
     }
 
     @Transactional()
     public void update(CategoryWithEntriesDTO categoryToUpdate) {
         categoryRepository.save(CategoryMapper.toCategory(categoryToUpdate));
+    }
+
+    @Transactional()
+    public CategoryWithEntriesDTO updateAndReturn(CategoryWithEntriesDTO categoryToUpdate) {
+        Category updatedCategory = categoryRepository.save(CategoryMapper.toCategory(categoryToUpdate));
+        Category category = categoryRepository.findWithEntriesById(updatedCategory.getId());
+        return category != null ? CategoryMapper.toCategoryWithEntriesDTO(category) : null;
     }
 
     @Transactional()

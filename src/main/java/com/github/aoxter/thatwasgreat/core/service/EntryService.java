@@ -1,12 +1,17 @@
 package com.github.aoxter.thatwasgreat.core.service;
 
+import com.github.aoxter.thatwasgreat.core.dto.EntryDTO;
+import com.github.aoxter.thatwasgreat.core.mapper.EntryMapper;
 import com.github.aoxter.thatwasgreat.core.model.Category;
 import com.github.aoxter.thatwasgreat.core.model.Entry;
 import com.github.aoxter.thatwasgreat.core.repository.EntryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class EntryService {
@@ -17,13 +22,16 @@ public class EntryService {
     }
 
     @Transactional(readOnly=true)
-    public List<Entry> getAll(){
-        return  entryRepository.findAll();
+    public List<EntryDTO> getAll(){
+        List<Entry> entryList = entryRepository.findAll();
+        return entryList.stream().map(EntryMapper::toEntryDTO).collect(Collectors.toList());
     }
 
     @Transactional(readOnly=true)
-    public Optional<Entry> getById(Long id) {
-        return entryRepository.findById(id);
+    public EntryDTO getById(Long id) {
+        return entryRepository.findById(id)
+                .map(EntryMapper::toEntryDTO)
+                .orElse(null);
     }
 
     private Map<String, Byte> getRatesMapByCategory(Category category) {
@@ -35,17 +43,7 @@ public class EntryService {
     }
 
     @Transactional()
-    public Optional<Entry> update(Long id, Entry newEntryData) {
-        Optional<Entry> entryToUpdate = entryRepository.findById(id);
-        if (entryToUpdate.isPresent()) {
-            Entry entryUpdated = entryToUpdate.get();
-            entryUpdated.setName(newEntryData.getName());
-            entryUpdated.setDescription(newEntryData.getDescription());
-            entryUpdated.setOverallRate(newEntryData.getOverallRate());
-            entryUpdated.setRates(newEntryData.getRates());
-            return Optional.of(entryRepository.save(entryUpdated));
-        } else {
-            return Optional.empty();
-        }
+    public void update(EntryDTO entryToUpdate) {
+        entryRepository.save(EntryMapper.toEntry(entryToUpdate));
     }
 }

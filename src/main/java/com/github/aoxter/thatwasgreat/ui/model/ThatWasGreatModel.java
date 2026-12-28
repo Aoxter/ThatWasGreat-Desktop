@@ -2,6 +2,9 @@ package com.github.aoxter.thatwasgreat.ui.model;
 
 import javafx.beans.property.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 
 public class ThatWasGreatModel {
     private final StringProperty appTitle = new SimpleStringProperty("");
@@ -9,7 +12,9 @@ public class ThatWasGreatModel {
     private final IntegerProperty appWindowHeight = new SimpleIntegerProperty();
     private final StringProperty windowMaximizedButtonText = new SimpleStringProperty("☐");
     private final BooleanProperty navigationMenuShown = new SimpleBooleanProperty(true);
-    private final ObjectProperty<View> currentView = new SimpleObjectProperty<>(View.CATEGORIES);
+    private final ObjectProperty<View> currentView = new SimpleObjectProperty<>();
+    private final Map<View, ViewModel> allRegisteredViews = new HashMap<>();
+
     private final StringProperty errorMessage = new SimpleStringProperty();
     private static ThatWasGreatModel INSTANCE;
 
@@ -105,5 +110,9 @@ public class ThatWasGreatModel {
 
     public void setErrorMessage(String errorMessage) {
         this.errorMessage.set(errorMessage);
+    }
+
+    public Map<View, ViewModel> getAllRegisteredViews() {
+        return allRegisteredViews;
     }
 }

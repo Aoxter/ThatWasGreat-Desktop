@@ -14,16 +14,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.function.Consumer;
 
 @Component
 public class NewCategoryController extends MVCController {
     @Autowired
     private CategoryService categoryService;
-    private NewCategoryModel model;
     private final Logger logger = LoggerFactory.getLogger(NewCategoryController.class);
+    private NewCategoryModel model;
+    private Consumer<NewCategoryDTO> parentSaveCategory;
 
-    public Region buildView() {
+    public Region buildView(Consumer<NewCategoryDTO> parentSaveCategory) {
         initModel();
+        this.parentSaveCategory = parentSaveCategory;
         return new NewCategoryViewBuilder(model, this::saveCategory, this::goBack).build();
     }
 
@@ -34,16 +37,20 @@ public class NewCategoryController extends MVCController {
         model.categoryModelIsValidProperty().bind(Bindings.createBooleanBinding(this::isFormValid, model.nameProperty(), model.ratingFormProperty()));
     }
 
+    private void clearData() {
+        model.setName(null);
+        model.setDescription(null);
+        model.setRatingForm(null);
+    }
+
     private void saveCategory() {
-        if(categoryService.getAllNames().contains(model.getName())) {
-            AlertConstructor.showWarningAlert("Incorrect data", "Category with such name already exists.");
-        }
         NewCategoryDTO category = new NewCategoryDTO();
         category.setName(model.getName());
         category.setDescription(model.getDescription());
         category.setRatingForm(model.getRatingForm());
         try {
-            categoryService.add(category);
+            parentSaveCategory.accept(category);
+            model.setNamesAlreadyUsed(new ArrayList<>(categoryService.getAllNames()));
             goBack();
         } catch (Exception e) {
             logger.error("Unable to save category to database: {}", e.getMessage());
@@ -52,6 +59,7 @@ public class NewCategoryController extends MVCController {
     }
 
     private void goBack() {
+        clearData();
         changeView(View.CATEGORIES);
     }
 

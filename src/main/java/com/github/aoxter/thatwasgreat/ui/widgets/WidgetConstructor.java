@@ -13,6 +13,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
 import java.util.List;
+import java.util.Objects;
 
 public class WidgetConstructor {
     private final static double TEXT_AREA_PREF_HEIGHT = 200.0;
@@ -314,13 +315,13 @@ public class WidgetConstructor {
      * @return created widget
      * @param <T> type of objects represented by toogle group
      */
-    public static <T> Node createHorizontalToggleGroup(List<T> options, ObjectProperty<T> propertyToBind) {
+    public static <T> Node createHorizontalToggleGroup(List<T> options, Property<T> propertyToBind) {
         HBox hBox = LayoutConstructor.createStyledHBox("twg-toggle-group-layout");
         createToggleGroup(hBox, options, propertyToBind);
         return hBox;
     }
 
-    private static <T> void createToggleGroup(Pane container, List<T> options, ObjectProperty<T> propertyToBind) {
+    private static <T> void createToggleGroup(Pane container, List<T> options, Property<T> propertyToBind) {
         ToggleGroup toggleGroup = new ToggleGroup();
         for(T option : options) {
             RadioButton radioButton = new RadioButton(option.toString());
@@ -328,15 +329,25 @@ public class WidgetConstructor {
             radioButton.setToggleGroup(toggleGroup);
             container.getChildren().add(radioButton);
         }
-        propertyToBind.bind(
-                Bindings.createObjectBinding(
-                        () -> {
-                            Toggle toggle = toggleGroup.getSelectedToggle();
-                            return toggle == null ? null : (T) toggle.getUserData();
-                        },
-                        toggleGroup.selectedToggleProperty()
-                )
-        );
+
+        propertyToBind.addListener((obs, oldValue, newValue) -> {
+            for (Toggle toggle : toggleGroup.getToggles()) {
+                if (Objects.equals(toggle.getUserData(), newValue)) {
+                    if (toggleGroup.getSelectedToggle() != toggle) {
+                        toggle.setSelected(true);
+                    }
+                    return;
+                }
+            }
+            toggleGroup.selectToggle(null);
+        });
+
+        toggleGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            T value = newToggle == null ? null : (T) newToggle.getUserData();
+            if (!Objects.equals(propertyToBind.getValue(), value)) {
+                propertyToBind.setValue(value);
+            }
+        });
     }
 
     /**
